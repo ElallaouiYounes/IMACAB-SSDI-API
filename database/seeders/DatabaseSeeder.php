@@ -17,9 +17,20 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        User::factory()->super()->create([
+            'fullname' => 'Ahmad Rafiki',
+            'matricule' => 'IM20240908',
+            'email' => 'ahmad.rafiki@imacab.ma',
+            'password' => 'Rafiki2024',
         ]);
+
+        User::factory()->sub()->create([
+            'fullname' => 'Said Mazoun',
+            'matricule' => 'IM20220128',
+            'email' => 'said.mazoun@imacab.ma',
+            'password' => 'Mazoun2022',
+        ]);
+
+        User::factory(3)->sub()->create();
     }
 }
