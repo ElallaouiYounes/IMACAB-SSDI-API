@@ -18,6 +18,14 @@ class DatabaseSeeder extends Seeder
         // User::factory(10)->create();
 
         User::factory()->super()->create([
+            'fullname' => 'Imacab Director',
+            'matricule' => 'IM00000000',
+            'email' => 'imacab.director@imacab.ma',
+            'is_protected' => true,
+            'password' => 'Director.imacab0000',
+        ]);
+
+        User::factory()->super()->create([
             'fullname' => 'Ahmad Rafiki',
             'matricule' => 'IM20240908',
             'email' => 'ahmad.rafiki@imacab.ma',
@@ -32,5 +40,9 @@ class DatabaseSeeder extends Seeder
         ]);
 
         User::factory(3)->sub()->create();
+
+        $this->call([
+             EmployeeSeeder::class,
+        ]);
     }
 }

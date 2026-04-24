@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->string('password');
             $table->enum('role',['super','sub']);
+            $table->boolean('is_protected')->default(false);
             $table->rememberToken();
             $table->timestamps();
         });
