@@ -44,5 +44,12 @@ class DatabaseSeeder extends Seeder
         $this->call([
              EmployeeSeeder::class,
         ]);
+
+        $this->call([
+            RiskTypeSeeder::class,
+            IncidentCategorySeeder::class,
+            IncidentItemSeeder::class,
+            ZoneSeeder::class,
+        ]);
     }
 }
