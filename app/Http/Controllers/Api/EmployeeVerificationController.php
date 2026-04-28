@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\EmployeeVerificationRequest;
 use App\Models\Employee;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 class EmployeeVerificationController extends Controller
 {
@@ -13,6 +15,14 @@ class EmployeeVerificationController extends Controller
         $matricule = trim($request->validated()['matricule']);
 
         $employee = Employee::where('matricule', $matricule)->first();
+
+        $verificationToken = Str::random(64);
+
+        Cache::put(
+            'employee_verification_' . $verificationToken,
+            $employee->matricule,
+            now()->addMinutes(30)
+        );
 
         if (!$employee)
         {
@@ -39,6 +49,7 @@ class EmployeeVerificationController extends Controller
             'exists' => true,
             'allowed' => true,
             'message' => 'matricule verified successfully',
+            'verification_token' => $verificationToken,
             'employee' => [
                 'fullname' => $employee->fullname,
                 'matricule' => $employee->matricule,

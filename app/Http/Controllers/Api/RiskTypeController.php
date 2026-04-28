@@ -20,6 +20,16 @@ class RiskTypeController extends Controller
         return response()->json($riskTypes);
     }
 
+    public function activeRiskTypes(): JsonResponse
+    {
+        $locale = request('locale', 'fr');
+
+        $riskTypes = RiskType::select('id', 'key', 'icon')
+            ->with(['translations' => fn ($query) => $query->select('id', 'risk_type_id', 'locale', 'name')->where('locale', $locale),])->where('is_active', true)->orderBy('sort_order')->get();
+
+        return response()->json($riskTypes);
+    }
+
     /**
      * Store a newly created resource in storage.
      */
@@ -88,12 +98,13 @@ class RiskTypeController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(RiskType $riskType)
+    public function destroy(RiskType $riskType): JsonResponse
     {
-        $riskType->delete();
+        $riskType->update(['is_active' => false,]);
 
         return response()->json([
-            'message' => 'Risk Type deleted successfully.',
+            'message' => 'Risk Type deactivated successfully.',
+            'data' => $riskType,
         ]);
     }
 }

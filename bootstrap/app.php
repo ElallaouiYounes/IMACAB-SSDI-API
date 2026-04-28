@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'verified' => \App\Http\Middleware\EnsureEmailIsVerified::class,
             'super.admin' => \App\Http\Middleware\EnsureSuperAdmin::class,
+            'employee.verified' => \App\Http\Middleware\EnsureEmployeeVerified::class,
         ]);
 
         //
