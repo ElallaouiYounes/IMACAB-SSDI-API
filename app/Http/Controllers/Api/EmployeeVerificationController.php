@@ -16,14 +16,6 @@ class EmployeeVerificationController extends Controller
 
         $employee = Employee::where('matricule', $matricule)->first();
 
-        $verificationToken = Str::random(64);
-
-        Cache::put(
-            'employee_verification_' . $verificationToken,
-            $employee->matricule,
-            now()->addMinutes(30)
-        );
-
         if (!$employee)
         {
             return response()->json([
@@ -32,6 +24,15 @@ class EmployeeVerificationController extends Controller
                 'message' => 'Matricule not found.',
             ], 404);
         }
+
+        $verificationToken = Str::random(64);
+
+        Cache::put(
+            'employee_verification_' . $verificationToken,
+            $employee->matricule,
+            now()->addMinutes(30)
+        );
+
 
         if (! $employee->is_active) {
             return response()->json([
