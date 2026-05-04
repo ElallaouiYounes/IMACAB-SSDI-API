@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('incident_category_id')->constrained('incident_categories')->cascadeOnDelete();
             $table->string('key')->unique();
             $table->string('icon');
-            $table->string('priority')->default('medium');
+            $table->enum('priority',['low','medium','high','critical'])->default('medium');
             $table->boolean('is_active')->default(true);
             $table->unsignedInteger('sort_order')->default(0);
             $table->timestamps();

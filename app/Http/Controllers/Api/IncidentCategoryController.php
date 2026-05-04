@@ -15,10 +15,38 @@ class IncidentCategoryController extends Controller
      */
     public function index()
     {
-        $categories = IncidentCategory::with(['translations:id,incident_category_id,locale,name','riskType:id,key','riskType.translations:id,risk_type_id,locale,name',])->orderBy('sort_order')->get();
+        $categories = IncidentCategory::select('id','risk_type_id','key','is_active','sort_order','created_at')->with(['translations:id,incident_category_id,locale,name','riskType:id,key','riskType.translations:id,risk_type_id,locale,name',])->orderBy('sort_order')->paginate(10);
 
         return response()->json($categories);
     }
+
+    public function activeCategoriesWithItems(): JsonResponse
+{
+    $locale = request('locale', 'fr');
+    $riskTypeId = request('risk_type_id');
+
+    $categories = IncidentCategory::select('id', 'risk_type_id', 'key')
+        ->with([
+            'translations' => fn ($query) => $query
+                ->select('id', 'incident_category_id', 'locale', 'name')
+                ->where('locale', $locale),
+
+            'items' => fn ($query) => $query
+                ->select('id', 'incident_category_id', 'key', 'icon', 'priority')
+                ->where('is_active', true)
+                ->orderBy('sort_order'),
+
+            'items.translations' => fn ($query) => $query
+                ->select('id', 'incident_item_id', 'locale', 'name', 'description')
+                ->where('locale', $locale),
+        ])
+        ->where('risk_type_id', $riskTypeId)
+        ->where('is_active', true)
+        ->orderBy('sort_order')
+        ->get();
+
+    return response()->json($categories);
+}
 
     /**
      * Store a newly created resource in storage.
@@ -84,6 +112,24 @@ class IncidentCategoryController extends Controller
             'message' => 'Incident category updated successfully.',
             'data' => $incidentCategory->load(['riskType.translations', 'translations']),
         ]);
+    }
+
+    public function optionsByRiskType(): JsonResponse
+    {
+        $riskTypeId = request('risk_type_id');
+
+        $categories = IncidentCategory::select('id', 'risk_type_id', 'key')
+            ->with([
+                'translations' => fn ($query) => $query
+                    ->select('id', 'incident_category_id', 'locale', 'name')
+                    ->where('locale', 'fr'),
+            ])
+            ->where('risk_type_id', $riskTypeId)
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->get();
+
+        return response()->json($categories);
     }
 
     /**

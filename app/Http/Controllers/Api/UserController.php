@@ -22,7 +22,7 @@ class UserController extends Controller
 
         $authUser = $request->user();
 
-        $admins = User::query()->where('id', '!=', $authUser->id)->when(! $authUser->is_protected, fn ($query) => $query->where('role','sub'))->orderBy('fullname')->paginate(10);
+        $admins = User::query()->where('id', '!=', $authUser->id)->when(! $authUser->is_protected, fn ($query) => $query->where('role','sub'))->orderBy('role')->paginate(10);
 
         $admins->getCollection()->transform(fn (User $user) => $this->formatUser($user));
 
@@ -175,13 +175,6 @@ class UserController extends Controller
             abort(422, 'At least one protected admin must remain.');
         }
 
-//         if ($admin->is_protected) {
-//             $protectedCount = User::query()->where('is_protected', true)->count();
-//
-//             if ($protectedCount <= 1) {
-//                 abort(422, 'At least one protected admin must remain.');
-//             }
-//         }
 
         $admin->delete();
 

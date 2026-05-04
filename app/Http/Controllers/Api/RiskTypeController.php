@@ -15,7 +15,7 @@ class RiskTypeController extends Controller
      */
     public function index()
     {
-        $riskTypes = RiskType::with('translations')->orderBy('sort_order')->get();
+        $riskTypes = RiskType::select(['id','key','icon','is_active','sort_order','created_at'])->with(['translations' => fn ($query) => $query->select('id','risk_type_id','locale','name')])->orderBy('sort_order')->paginate(10);
 
         return response()->json($riskTypes);
     }
@@ -24,7 +24,7 @@ class RiskTypeController extends Controller
     {
         $locale = request('locale', 'fr');
 
-        $riskTypes = RiskType::select('id', 'key', 'icon')
+        $riskTypes = RiskType::select(['id', 'key', 'icon'])
             ->with(['translations' => fn ($query) => $query->select('id', 'risk_type_id', 'locale', 'name')->where('locale', $locale),])->where('is_active', true)->orderBy('sort_order')->get();
 
         return response()->json($riskTypes);
@@ -62,8 +62,13 @@ class RiskTypeController extends Controller
      */
     public function show(RiskType $riskType): JsonResponse
     {
+        $riskType->setRawAttributes($riskType->only(['id', 'key', 'icon', 'is_active', 'sort_order', 'created_at']))
+             ->load(['translations' => fn ($query) =>
+                 $query->select('id', 'risk_type_id', 'locale', 'name')
+        ]);
+
         return response()->json([
-            'data' => $riskType->load('translations'),
+            'data' => $riskType,
         ]);
     }
 
@@ -93,6 +98,21 @@ class RiskTypeController extends Controller
             'message' => 'Risk type updated successfully.',
             'data' => $riskType->load('translations'),
         ]);
+    }
+
+    public function options(): JsonResponse
+    {
+        $riskTypes = RiskType::select(['id', 'key'])
+            ->with([
+                'translations' => fn ($query) => $query
+                    ->select('id', 'risk_type_id', 'locale', 'name')
+                    ->where('locale', 'fr'),
+            ])
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->get();
+
+        return response()->json($riskTypes);
     }
 
     /**
